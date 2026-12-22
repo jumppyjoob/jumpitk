@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>เกมหมาป่าปาร์ตี้ทีม</title>
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Anuphan:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme]{color-scheme:dark;--bg:#0c2524;--panel:#143634;--line:#2c5552;--ink:#f5eedb;--soft:#b3c9c0;--red:#f0523f;--moon:#f6e7b8}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Anuphan,'Noto Sans Thai',sans-serif;overflow-x:clip}
+[hidden]{display:none!important}body{margin:0}
+.sky{display:block;width:100%;height:clamp(200px,34vh,320px)}
+main{max-width:640px;margin:auto;padding:0 max(5vw,16px,env(safe-area-inset-right,0px)) 56px max(5vw,16px,env(safe-area-inset-left,0px))}
+h1,h2,.big{font-family:Chonburi,'Noto Serif Thai',serif;font-weight:400;line-height:1.35;margin:0}
+h1{font-size:36px;margin-top:20px}h2{font-size:22px;margin:32px 0 8px}
+p{margin:8px 0}.soft{color:var(--soft)}
+button{font:600 17px/1.3 Anuphan,'Noto Sans Thai',sans-serif;min-height:48px;padding:10px 20px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#210502;width:100%}
+button:disabled{background:var(--panel);border-color:var(--line);color:var(--soft);cursor:default}
+button.txt{background:none;border:0;padding:8px 0;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:48px;padding:8px 14px;width:100%}
+form{display:flex;gap:8px;margin:12px 0}form button{flex:none}
+.stack2{display:grid;gap:12px;margin:20px 0}
+.count{display:flex;align-items:center;gap:20px}.count b{font:400 52px/1.2 Chonburi,serif;min-width:1.6em;text-align:center;color:var(--moon)}
+.count button{width:56px;font-size:24px;padding:0}
+ul,ol{list-style:none;margin:8px 0;padding:0}
+li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);min-height:52px;padding:6px 0}
+li>span:first-child{flex:1;overflow-wrap:anywhere}
+li button{min-height:44px;padding:4px 12px;font-size:15px}
+.r{font-weight:600;color:var(--moon)}.r.wolf{color:var(--red)}
+.lib{padding:12px 0;line-height:1.5}.lib svg{width:36px;height:36px;flex:none;color:var(--moon)}
+#err{background:var(--red);color:#210502;padding:10px 14px;border-radius:10px;margin:16px 0}
+.card{width:min(100%,320px);aspect-ratio:5/7;margin:20px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;border-radius:18px;border:2px solid var(--moon);background:var(--panel);color:var(--ink);white-space:normal}
+.card.open{background:var(--moon);color:#14302e}.card.open.wolf{background:var(--red);border-color:var(--red);color:#210502}
+.card svg{width:112px;height:112px}.card .big{font-size:34px}.card small{font-size:17px;font-weight:400;line-height:1.55}
+#pass{position:fixed;inset:0;background:var(--bg);z-index:5;overflow:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(5vw,16px) 24px;text-align:center}
+#pass>div{max-width:420px;margin:auto}
+</style>
+</head>
+<body>
+<svg class="sky" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#123c40"/><stop offset="1" stop-color="#3f7d74"/></linearGradient></defs>
+<path fill="url(#g)" d="M0 0h800v300H0z"/><circle cx="430" cy="125" r="98" fill="#f6e7b8"/><path d="M430 27a98 98 0 0 1 0 196 120 120 0 0 0 0-196" fill="#e6d093"/>
+<path fill="#2c625c" d="M0 220q120-70 260-20t280-20 260 10v110H0z"/>
+<path id="t" fill="#1a4744" d="M230 290l30-130 30 130zM275 290l24-95 26 95zM560 290l32-150 32 150zM612 290l24-100 26 100zM160 290l26-90 26 90zM690 290l26-120 28 120zM90 290l28-120 28 120z"/>
+<path fill="#0c2524" d="M0 262q200-34 400-18t400 6v52H0z"/>
+<path fill="#0c2524" d="M352 252c2-32 10-54 34-70 14-9 22-20 27-38l-5-22 14 10 34-36 8 6-12 26c-3 13-8 20-17 26 5 26 1 50-3 98h-14l-4-46c-8 14-18 20-22 46z"/><path fill="#0c2524" d="M362 250c-26 4-38-10-34-34 8 14 18 16 34 12z"/>
+</svg>
+<main>
+<h1>เกมหมาป่า</h1>
+<div id="err" role="alert" hidden></div>
+<section id="load"><p class="soft">กำลังเข้าห้อง…</p></section>
+<section id="pick" hidden><p>รอบนี้คุณเป็นใคร</p><div class="stack2"><button class="go" id="asplay">ผู้เล่น</button><button id="asmod">โมเดอเรเตอร์ (เห็นบทของทุกคน)</button></div>
+<form id="cf" hidden><input id="cc" type="password" placeholder="รหัสโมเดอเรเตอร์" aria-label="รหัสโมเดอเรเตอร์" autocomplete="off" required><button>เข้า</button></form></section>
+
+<section id="play" hidden>
+ <div id="join"><p>ใส่ชื่อที่เพื่อนเรียก และตั้งรหัสตัวเลข 4 ตัว ถ้าหน้านี้หลุด ใช้ชื่อกับรหัสเดิมกลับเข้ามาได้</p><form id="jf" style="display:grid"><input id="jn" maxlength="24" placeholder="ชื่อของคุณ" aria-label="ชื่อของคุณ" autocomplete="off" required><input id="jp" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="รหัส 4 ตัว" aria-label="รหัส 4 ตัว" autocomplete="off" required><button class="go">ลงชื่อ</button></form></div>
+ <div id="wait" hidden><p class="big" id="hi" style="font-size:24px"></p><p id="wt" class="soft"></p></div>
+ <div id="mine" hidden></div>
+ <h2 id="ph"></h2><ul id="pl"></ul>
+</section>
+
+<section id="mod" hidden>
+ <div id="lobby">
+ <h2>จำนวนผู้เล่น</h2><div class="count"><button id="minus" aria-label="ลดจำนวน">−</button><b id="cn"></b><button id="plus" aria-label="เพิ่มจำนวน">+</button></div>
+ <p id="mix"></p><p class="soft">บทพิเศษสุ่มใหม่ทุกครั้งที่แจก ทั้งจำนวนและบทจากคลังด้านล่าง จำนวนผู้เล่นนี้ไม่นับโมเดอเรเตอร์</p>
+ </div>
+ <h2 id="mh"></h2><ul id="ml"></ul>
+ <form id="af"><input id="an" maxlength="24" placeholder="เพิ่มชื่อคนที่ลงชื่อเองไม่ได้" aria-label="เพิ่มชื่อผู้เล่น" autocomplete="off" required><button>เพิ่ม</button></form>
+ <div class="stack2"><button class="go" id="deal"></button><button id="passb" hidden>ส่งเครื่องวนให้ดูบท</button><button id="again" hidden>เคลียร์ข้อมูล จบรอบแล้วเล่นใหม่</button><button id="clr" hidden>เคลียร์คน</button></div>
+ <div id="night" hidden><h2>ลำดับเรียกตอนกลางคืน</h2><ol id="nl"></ol></div>
+</section>
+<section id="lib" hidden><h2>คลังบททั้งหมด</h2><ul id="ll"></ul></section>
+<button class="txt" id="sw" hidden>ออกไปหน้าเลือกผู้เล่นหรือโมเดอเรเตอร์</button>
+</main>
+<div id="pass" role="dialog" aria-modal="true" aria-label="ดูบท" hidden><div></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const I=(d)=>`<svg viewBox="0 0 48 48" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="${d}"/></svg>`;
+const R={
+wolf:['หมาป่า','ตื่นตอนกลางคืนกับหมาป่าตัวอื่น เลือกเหยื่อ 1 คน ชนะเมื่อจำนวนหมาป่าเท่ากับคนที่เหลือ','M6 4l12 9h12l12-9-2 22-10 12-6 6-6-6L8 26zM15 22l7 5-7 1zM33 22l-7 5 7 1zM21 35h6l-3 4z'],
+seer:['หมอดู','ทุกคืนเลือกดูได้ 1 คนว่าเป็นหมาป่าหรือไม่','M2 24Q24 2 46 24 24 46 2 24zM24 14a10 10 0 1 0 .1 0zM24 19a5 5 0 1 1-.1 0z'],
+guard:['บอดี้การ์ด','ทุกคืนเลือกป้องกันได้ 1 คน ห้ามป้องกันคนเดิมสองคืนติด','M24 3l18 6v14c0 11-8 18-18 22C14 41 6 34 6 23V9zM24 9v30c7-4 12-9 12-16v-10z'],
+witch:['แม่มด','มียาช่วยชีวิต 1 ขวดและยาพิษ 1 ขวด ใช้ได้อย่างละครั้งตลอดเกม','M18 3h12v5h-2v10l12 20q2 7-5 7H13q-7 0-5-7l12-20V8h-2zM18 29l-5 9h22l-5-9z'],
+hunter:['นายพราน','เมื่อตาย เลือกยิงคนอื่นให้ตายตามได้ 1 คน','M22 2h4v6a16 16 0 0 1 14 14h6v4h-6a16 16 0 0 1-14 14v6h-4v-6A16 16 0 0 1 8 26H2v-4h6A16 16 0 0 1 22 8zM24 12a12 12 0 1 0 .1 0zM24 20a4 4 0 1 1-.1 0z'],
+cupid:['คิวปิด','คืนแรกเลือกคู่รัก 2 คน ถ้าคนหนึ่งตาย อีกคนตายตาม','M24 44C8 32 3 24 3 16 3 5 18 2 24 13 30 2 45 5 45 16c0 8-5 16-21 28z'],
+fool:['ตัวตลก','ชนะคนเดียวถ้าถูกโหวตออกตอนกลางวัน','M24 4a20 20 0 1 0 .1 0zM13 16h7v6h-7zM28 16h7v6h-7zM11 27h26a13 13 0 0 1-26 0z'],
+elder:['ผู้เฒ่า','ถูกหมาป่ากัดครั้งแรกไม่ตาย ครั้งที่สองจึงตาย','M24 4a10 10 0 1 0 .1 0zM10 44q0-18 14-18t14 18zM41 14h4v30h-4z'],
+prince:['เจ้าชาย','ถูกโหวตออกครั้งแรกไม่ตาย แต่ต้องเปิดบทให้ทุกคนเห็น','M4 12l11 10 9-16 9 16 11-10-4 24H8zM8 39h32v5H8z'],
+cursed:['คนต้องสาป','เริ่มเป็นฝ่ายชาวบ้าน ถ้าถูกหมาป่ากัดจะไม่ตาย แต่กลายเป็นหมาป่า','M24 3Q44 24 36 38q-4 7-12 7t-12-7Q4 24 24 3zM24 18q-9 11-5 17 5 5 10 0 4-6-5-17z'],
+lycan:['ลีแคน','เป็นฝ่ายชาวบ้าน แต่หมอดูจะเห็นว่าเป็นหมาป่า','M30 3a21 21 0 1 0 15 30A18 18 0 0 1 30 3z'],
+girl:['เด็กหญิง','แอบลืมตาดูได้ตอนหมาป่าตื่น แต่ระวังโดนจับได้','M24 4a16 16 0 0 1 16 16v14H8V20A16 16 0 0 1 24 4zM16 20a4 4 0 1 0 .1 0zM32 20a4 4 0 1 0 .1 0zM14 38h20v6H14z'],
+medium:['คนทรง','ทุกคืนถามโมเดอเรเตอร์ได้ว่าคนที่ถูกโหวตออกล่าสุดเป็นหมาป่าหรือไม่','M8 44V22a16 16 0 0 1 32 0v22l-8-6-8 6-8-6zM17 19a3 4 0 1 0 .1 0zM31 19a3 4 0 1 0 .1 0z'],
+mute:['นักเวทใบ้','ทุกคืนเลือก 1 คน คนนั้นห้ามพูดตลอดวันถัดไป','M4 6h40v28H22L12 44V34H4zM15 13l-3 3 5 4-5 4 3 3 9-5 9 5 3-3-5-4 5-4-3-3-9 5z'],
+minion:['สมุนหมาป่า','คืนแรกได้รู้ว่าใครเป็นหมาป่า ชนะพร้อมหมาป่า แต่หมอดูเห็นเป็นคนธรรมดา','M8 4l8 10h16l8-10v22q0 18-16 18T8 26zM15 22h7v5h-7zM26 22h7v5h-7z'],
+folk:['ชาวบ้าน','ไม่มีพลังพิเศษ ช่วยกันหาหมาป่าแล้วโหวตออกให้หมด','M24 4l21 18h-6v22H28V31h-8v13H9V22H3z']};
+const NIGHT=[['cupid','เลือกคู่รัก (คืนแรกเท่านั้น)'],['minion','ดูว่าใครคือหมาป่า (คืนแรกเท่านั้น)'],['guard','เลือกคนที่จะป้องกัน'],['wolf','เลือกเหยื่อ'],['witch','จะใช้ยาช่วยหรือยาพิษไหม'],['seer','เลือกคนที่จะดู'],['medium','คนที่ถูกโหวตออกล่าสุดเป็นหมาป่าไหม'],['mute','เลือกคนที่ห้ามพูดวันถัดไป']];
+const comp=n=>({w:n>=12?3:n>=8?2:1});
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+
+$('ll').innerHTML=Object.values(R).map(x=>`<li class="lib">${I(x[2])}<div><b>${x[0]}</b><br>${x[1]}</div></li>`).join('');
+let armed=0,at;const arm=x=>{armed=x;clearTimeout(at);$('clr').textContent=x?'แตะอีกครั้งเพื่อลบชื่อทุกคน':'เคลียร์คน';if(x)at=setTimeout(()=>arm(0),5000)};
+let mode=null,A={},busy=0,seq=0,shown=false,lost=false;
+let S={game:{count:9,status:'lobby',round:0},players:[]};
+const KEY=Object.fromEntries(Object.entries(R).map(([k,v])=>[v[0],k]));
+const API='https://script.google.com/macros/s/AKfycbw6rTRuxCPTsg-6f754wnFT9cZ9BksWb1usn9URWjncgdZhLg2BHb0xzGEELGarc0lz/exec';
+const call=async(f,...a)=>{const r=await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({f,a})}).then(r=>r.json()).catch(()=>{throw new Error('เชื่อมต่อไม่ได้ ลองอีกครั้ง')});if(r.err)throw new Error(r.err);return r.ok};
+const err=t=>{$('err').textContent=t||'';$('err').hidden=!t};
+const take=s=>{if(s.game.round!==S.game.round)shown=false;S=s;lost=false;render()};
+const act=async(what,v,a=A)=>{if(busy)return;busy=1;seq++;err();render();try{const s=await call('act',a,what,v);busy=0;take(s);return s}catch(e){busy=0;err(String(e.message||e).replace(/^(Uncaught )?(Error: )?/,''));render()}};
+let tm;const poll=async()=>{clearTimeout(tm);if(!document.hidden&&mode&&!busy){const q=++seq;try{const s=await call('getState',A);if(q===seq&&!busy){if(lost)err();take(s)}}catch{if(q===seq&&!busy){lost=true;err('เชื่อมต่อไม่ได้ กำลังลองใหม่')}}}clearTimeout(tm);tm=setTimeout(poll,4000)};
+const roleOf=id=>KEY[S.players.find(p=>p.id===id)?.role]||null;
+const face=r=>`<div class="card open ${r==='wolf'?'wolf':''}">${I(R[r][2])}<span class="big">${R[r][0]}</span><small>${R[r][1]}</small></div>`;
+const back=`<button class="card" data-show>${I('M30 3a21 21 0 1 0 15 30A18 18 0 0 1 30 3z')}<span class="big">แตะเพื่อดูบท</span><small>ดูคนเดียว อย่าให้ใครเห็น</small></button>`;
+
+function render(){
+ const g=S.game,n=S.players.length,on=g.status==='dealt',me=S.me;
+ $('load').hidden=true;$('pick').hidden=!!mode;$('play').hidden=mode!=='play';$('mod').hidden=mode!=='mod';
+ $('lib').hidden=!mode;$('sw').hidden=!mode||(on&&!!me);
+ for(const b of document.querySelectorAll('form button,#again,#passb,#ml button'))b.disabled=!!busy;
+ if(mode==='play'){
+  const r=on&&me?KEY[me.role]:null;
+  $('join').hidden=!!me;$('wait').hidden=!me||!!r;
+  $('hi').textContent=me?'สวัสดี '+me.name:'';
+  $('wt').textContent=on?'รอบนี้คุณไม่ได้เล่น รอรอบหน้า':n<g.count?`รออีก ${g.count-n} คน แล้วโมเดอเรเตอร์จะแจกบท`:'ครบแล้ว รอโมเดอเรเตอร์แจกบท';
+  $('mine').hidden=!r;if(r)$('mine').innerHTML=shown?face(r)+'<button class="go" data-hide>ปิดบท</button>':back;
+  $('ph').textContent=`ลงชื่อแล้ว ${n} จาก ${g.count} คน`;$('pl').innerHTML=S.players.map(p=>`<li><span>${esc(p.name)}</span></li>`).join('');
+ }
+ if(mode==='mod'){
+  const c=comp(g.count);$('lobby').hidden=$('af').hidden=on;
+  $('cn').textContent=g.count;$('minus').disabled=busy||g.count<=6;$('plus').disabled=busy||g.count>=13;
+  $('mix').textContent=`หมาป่า ${c.w} · หมอดู 1 · บทพิเศษอื่นสุ่ม 1–3 · ที่เหลือชาวบ้าน`;
+  $('mh').textContent=on?'บทของทุกคน':`ลงชื่อแล้ว ${n} จาก ${g.count} คน`;
+  $('ml').innerHTML=S.players.map(p=>{const r=on&&roleOf(p.id);return `<li><span>${esc(p.name)}</span>${on?`<span class="r ${r||''}">${r?R[r][0]:'ไม่ได้เล่นรอบนี้'}</span>`:`<button data-del="${esc(p.id)}" aria-label="ลบ ${esc(p.name)}">ลบ</button>`}</li>`}).join('')||'<li class="soft">ยังไม่มีใครลงชื่อ</li>';
+  $('deal').disabled=busy||(!on&&n!==g.count);
+  $('deal').textContent=busy?'กำลังบันทึก…':on?'สับแล้วแจกใหม่':n<g.count?`รออีก ${g.count-n} คน`:n>g.count?`เกินมา ${n-g.count} คน`:'สับแล้วแจกบท';
+  $('passb').hidden=!on||!hand().length;$('again').hidden=!on;$('clr').hidden=on||!n;$('clr').disabled=!!busy;if($('clr').hidden)arm(0);$('night').hidden=!on;
+  const have=new Set(S.players.map(p=>roleOf(p.id)));
+  $('nl').innerHTML=NIGHT.filter(x=>have.has(x[0])).map(x=>`<li><span>${R[x[0]][0]}</span><span class="soft">${x[1]}</span></li>`).join('');
+ }
+}
+const hand=()=>S.players.filter(p=>p.hand&&roleOf(p.id));
+let pi=0,pq=[];
+function passStep(st){const b=$('pass').firstElementChild,p=pq[pi];$('pass').hidden=false;
+ if(!p)b.innerHTML='<p class="big" style="font-size:30px;margin-top:20vh">ครบทุกคนแล้ว</p><p>ส่งเครื่องคืนโมเดอเรเตอร์</p><button class="go" data-p="end">ฉันคือโมเดอเรเตอร์</button>';
+ else b.innerHTML=st?face(roleOf(p.id))+'<button class="go" data-p="next">จำได้แล้ว ปิดบท</button>':`<p style="margin-top:4vh">ส่งเครื่องให้</p><p class="big" style="font-size:34px;overflow-wrap:anywhere">${esc(p.name)}</p>${back.replace('data-show','data-p="show"')}`;
+ b.querySelector('button').focus()}
+$('pass').onclick=e=>{const a=e.target.closest('[data-p]')?.dataset.p;if(a==='show')passStep(1);if(a==='next'){pi++;passStep(0)}if(a==='end')$('pass').hidden=true};
+$('passb').onclick=()=>{pq=hand();pi=0;passStep(0)};
+$('deal').onclick=()=>act('deal');$('again').onclick=()=>act('lobby');
+$('clr').onclick=()=>{if(!armed)return arm(1);arm(0);act('clear')};
+$('minus').onclick=()=>act('count',-1);$('plus').onclick=()=>act('count',1);
+$('ml').onclick=e=>{const id=e.target.closest('[data-del]')?.dataset.del;if(id)act('del',id)};
+$('af').onsubmit=async e=>{e.preventDefault();const v=$('an').value.trim();if(v&&await act('add',v))$('an').value=''};
+$('jf').onsubmit=async e=>{e.preventDefault();const a={name:$('jn').value.trim(),pin:$('jp').value};const s=await act('join',null,a);if(s&&s.me){A={name:s.me.name,pin:a.pin};ls.set('ww2',JSON.stringify({mode,A}))}};
+$('asplay').onclick=()=>{mode='play';A={};err();render();poll()};
+$('asmod').onclick=()=>{$('cf').hidden=false;$('cc').focus()};
+$('cf').onsubmit=async e=>{e.preventDefault();const a={mod:$('cc').value.trim()};err();try{const s=await call('getState',a);if(!s.mod)return err('รหัสโมเดอเรเตอร์ไม่ถูก');mode='mod';A=a;$('cc').value='';$('cf').hidden=true;ls.set('ww2',JSON.stringify({mode,A}));take(s);poll()}catch{err('เชื่อมต่อไม่ได้ ลองอีกครั้ง')}};
+$('sw').onclick=()=>{mode=null;A={};S={...S,me:null};seq++;ls.set('ww2','');err();render()};
+$('mine').onclick=e=>{if(e.target.closest('[data-show]'))shown=true;else if(e.target.closest('[data-hide]'))shown=false;else return;render()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&shown){shown=false;render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+try{const o=JSON.parse(ls.get('ww2')||'null');if(o&&o.A&&(o.mode==='mod'||o.mode==='play')){mode=o.mode;A=o.A}}catch{}
+if(mode)poll();else render();
+}
+</script>
+</body>
+</html>
